@@ -1,0 +1,82 @@
+# ==============================================================================
+# MatnStudio Urdu OCR — Git Ignore Configuration
+# ==============================================================================
+
+# 1. Heavy Deep Learning Models & Checkpoints (>50MB / GitHub 100MB Limit)
+*.pt
+*.pth
+*.bin
+*.onnx
+*.weights
+*.safetensors
+*.ckpt
+*.h5
+*.pb
+best_norm_ED.pth
+yolov8m_UrduDoc.pt
+saved_models/
+checkpoints/
+
+# 2. Internal Skills, Prompts & Project Memory
+Skill/
+*.skill
+project_memory.md
+design-quide.md
+design-quide.skill
+human-web-design.skill
+
+# 3. Commercial Licenses, Secret Keys, Environment & Databases
+license.key
+*.key
+*.pem
+*.crt
+*.cert
+.env
+.env.*
+secrets.json
+credentials.json
+credits.db
+*.db
+*.sqlite
+*.sqlite3
+
+# 4. Compiled Python Modules & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+node_modules/
+dist/
+build/
+*.egg-info/
+.eggs/
+
+# 5. Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+python/
+
+# 6. Temporary Files, Datasets & Logs
+read_outputs/
+runs/
+*.log
+*.tmp
+*.temp
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
+*.lmdb
+
+# 7. Operating System & IDE Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace

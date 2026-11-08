@@ -1,0 +1,51 @@
+# ==============================================================================
+# MatnStudio Engine — Git Ignore Configuration
+# ==============================================================================
+
+# Heavy Weights & Checkpoints (>50MB / GitHub Limit)
+*.pt
+*.pth
+*.bin
+*.onnx
+*.weights
+best_norm_ED.pth
+yolov8m_UrduDoc.pt
+saved_models/
+checkpoints/
+
+# Commercial License & Secrets
+license.key
+*.key
+*.pem
+.env
+.env.*
+secrets.json
+credits.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Compiled Python Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+dist/
+build/
+
+# Virtual Environments
+venv/
+.venv/
+env/
+python/
+
+# Temporary & OS Artifacts
+read_outputs/
+runs/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatnStudio — Printed Urdu Nastaleeq OCR &amp; Document Digitization</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Nastaliq+Urdu:wght@400;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #faf8f4;
+            --bg-alt: #f1eee7;
+            --surface: #ffffff;
+            --ink: #1c1b19;
+            --muted: #5f5b55;
+            --rule: #ddd8cf;
+            --accent: #1f3a5f;
+            --accent-hover: #152944;
+            --accent-tint: rgba(31, 58, 95, 0.06);
+            --status-ok: #2f5d46;
+
+            --font-head: "Source Serif 4", Georgia, "Times New Roman", serif;
+            --font-body: "Source Sans 3", system-ui, -apple-system, sans-serif;
+            --font-urdu: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif;
+            --font-mono: "IBM Plex Mono", monospace;
+
+            --step--1: 0.875rem;
+            --step-0: 1.0625rem;
+            --step-1: 1.25rem;
+            --step-2: 1.563rem;
+            --step-3: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+            --step-4: clamp(2.25rem, 1.6rem + 2.6vw, 3.15rem);
+
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --space-5: 24px;
+            --space-6: 32px;
+            --space-7: 48px;
+            --space-8: 64px;
+            --space-9: clamp(64px, 8vw, 112px);
+
+            --measure: 66ch;
+            --radius: 4px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 400 var(--step-0)/1.65 var(--font-body);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-head);
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -0.01em;
+            text-wrap: balance;
+            margin: 0 0 var(--space-4);
+        }
+
+        h1 { font-size: var(--step-4); }
+        h2 { font-size: var(--step-3); }
+        h3 { font-size: var(--step-1); }
+
+        p {
+            max-width: var(--measure);
+            margin: 0 0 var(--space-4);
+            text-wrap: pretty;
+        }
+
+        a {
+            color: var(--accent);
+            text-underline-offset: 0.2em;
+            transition: color 120ms ease;
+        }
+
+        a:hover {
+            color: var(--accent-hover);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .container {
+            width: min(1440px, 100% - 2 * clamp(20px, 5vw, 64px));
+            margin-inline: auto;
+        }
+
+        /* Top Navigation */
+        .site-header {
+            border-bottom: 1px solid var(--rule);
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-block: var(--space-4);
+            gap: var(--space-5);
+            flex-wrap: wrap;
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: baseline;
+            gap: var(--space-3);
+            text-decoration: none;
+            color: var(--ink);
+        }
+
+        .brand-latin {
+            font-family: var(--font-head);
+            font-weight: 600;
+            font-size: var(--step-1);
+            letter-spacing: -0.01em;
+        }
+
+        .brand-urdu {
+            font-family: var(--font-urdu);
+            font-size: 1.2rem;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: var(--step--1);
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent);
+            color: #ffffff !important;
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            padding: var(--space-2) var(--space-4);
+            font-family: var(--font-body);
+            font-size: var(--step--1);
+            font-weight: 600;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: background-color 120ms ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: var(--space-2) var(--space-3);
+            font-family: var(--font-body);
+            font-size: var(--step--1);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 120ms ease, border-color 120ms ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-alt);
+            border-color: var(--muted);
+        }
+
+        /* Sections */
+        section {
+            padding-block: var(--space-9);
+        }
+
+        .band-alt {
+            background: var(--bg-alt);
+            border-top: 1px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .eyebrow {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: var(--space-3);
+            display: block;
+        }
+
+        .hero-intro {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            padding-block: var(--space-8);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: var(--space-7);
+            align-items: center;
+        }
+
+        .hero-visual {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-3d-img {
+            width: 100%;
+            max-width: 460px;
+            height: auto;
+            object-fit: contain;
+            border-radius: var(--radius);
+        }
+
+        .hero-lead {
+            color: var(--muted);
+            font-size: var(--step-1);
+            line-height: 1.55;
+            margin-bottom: 0;
+        }
+
+        .hero-meta {
+            border-left: 1px solid var(--rule);
+            padding-left: var(--space-5);
+            font-size: var(--step--1);
+            color: var(--muted);
+        }
+
+        .hero-meta dl {
+            margin: 0;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: var(--space-2) var(--space-4);
+        }
+
+        .hero-meta dt {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .hero-meta dd {
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* OCR Workspace */
+        .workspace-section {
+            padding-top: var(--space-7);
+            padding-bottom: var(--space-9);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            border: 1px solid var(--rule);
+            background: var(--surface);
+            border-radius: var(--radius);
+        }
+
+        .workspace-pane {
+            padding: var(--space-6);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .workspace-pane + .workspace-pane {
+            border-left: 1px solid var(--rule);
+        }
+
+        .pane-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: var(--space-4);
+            margin-bottom: var(--space-5);
+            border-bottom: 1px solid var(--rule);
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+
+        .pane-title {
+            font-family: var(--font-head);
+            font-size: var(--step-1);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .mode-switch {
+            display: inline-flex;
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .mode-option {
+            background: var(--bg);
+            color: var(--muted);
+            border: none;
+            padding: var(--space-2) var(--space-3);
+            font-family: var(--font-body);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mode-option + .mode-option {
+            border-left: 1px solid var(--rule);
+        }
+
+        .mode-option.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .drop-surface {
+            border: 1px dashed var(--muted);
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: var(--space-6);
+            text-align: center;
+            cursor: pointer;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 120ms ease, border-color 120ms ease;
+        }
+
+        .drop-surface:hover, .drop-surface.dragover {
+            background: var(--accent-tint);
+            border-color: var(--accent);
+        }
+
+        .drop-label-main {
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: var(--space-1);
+        }
+
+        .drop-label-sub {
+            font-size: var(--step--1);
+            color: var(--muted);
+        }
+
+        #previewImage {
+            max-width: 100%;
+            max-height: 310px;
+            margin-top: var(--space-4);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            display: none;
+        }
+
+        .workspace-actions {
+            margin-top: var(--space-5);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .workspace-actions .btn-primary {
+            flex: 1;
+            padding-block: var(--space-3);
+            font-size: var(--step-0);
+        }
+
+        .export-bar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+        }
+
+        .urdu-editor {
+            width: 100%;
+            flex: 1;
+            min-height: 280px;
+            background: var(--bg);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: var(--space-5);
+            direction: rtl;
+            text-align: right;
+            font-family: var(--font-urdu);
+            font-size: 1.65rem;
+            line-height: 2.35;
+            color: var(--ink);
+            resize: vertical;
+        }
+
+        .urdu-editor:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+            background: var(--surface);
+        }
+
+        .workspace-footer {
+            margin-top: var(--space-4);
+            padding-top: var(--space-3);
+            border-top: 1px solid var(--rule);
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--step--1);
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Editorial Rule Lists & Tables */
+        .section-header {
+            margin-bottom: var(--space-7);
+        }
+
+        .two-col-editorial {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: var(--space-8);
+            align-items: start;
+        }
+
+        .rule-list {
+            border-top: 1px solid var(--rule);
+        }
+
+        .rule-row {
+            padding-block: var(--space-5);
+            border-bottom: 1px solid var(--rule);
+            display: grid;
+            grid-template-columns: 56px 1fr;
+            gap: var(--space-4);
+            align-items: baseline;
+        }
+
+        .step-num {
+            font-family: var(--font-mono);
+            font-size: var(--step--1);
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .rule-row h3 {
+            margin-bottom: var(--space-2);
+        }
+
+        .rule-row p {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: var(--step--1);
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: var(--space-6);
+            font-size: var(--step--1);
+        }
+
+        .spec-table th,
+        .spec-table td {
+            text-align: left;
+            padding: var(--space-4) var(--space-3);
+            border-top: 1px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
+            vertical-align: top;
+        }
+
+        .spec-table th {
+            font-weight: 600;
+            color: var(--ink);
+            width: 28%;
+        }
+
+        .spec-table td {
+            color: var(--muted);
+        }
+
+        /* Pricing Grid (Hairline Architectural Table, not floating boxes) */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border: 1px solid var(--rule);
+            background: var(--surface);
+            border-radius: var(--radius);
+        }
+
+        .pricing-col {
+            padding: var(--space-6);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .pricing-col + .pricing-col {
+            border-left: 1px solid var(--rule);
+        }
+
+        .pricing-col.featured-tier {
+            background: var(--accent-tint);
+        }
+
+        .tier-tag {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+            margin-bottom: var(--space-2);
+            display: block;
+        }
+
+        .tier-price {
+            font-family: var(--font-head);
+            font-size: var(--step-3);
+            font-weight: 600;
+            color: var(--ink);
+            margin-block: var(--space-3) var(--space-1);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tier-unit {
+            font-size: var(--step--1);
+            color: var(--muted);
+            margin-bottom: var(--space-5);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .tier-specs {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 var(--space-6);
+            font-size: var(--step--1);
+        }
+
+        .tier-specs li {
+            padding-block: var(--space-2);
+            border-bottom: 1px solid var(--rule);
+            color: var(--ink);
+        }
+
+        .tier-specs li span {
+            color: var(--muted);
+        }
+
+        /* Cost Calculator */
+        .calculator-band {
+            margin-top: var(--space-8);
+            padding-top: var(--space-7);
+            border-top: 1px solid var(--rule);
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: var(--space-7);
+            align-items: start;
+        }
+
+        .calc-controls label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: var(--step--1);
+            margin-bottom: var(--space-2);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-controls input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+            margin-bottom: var(--space-5);
+        }
+
+        .calc-results {
+            border-top: 1px solid var(--rule);
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding-block: var(--space-4);
+            border-bottom: 1px solid var(--rule);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-row strong {
+            font-family: var(--font-head);
+            font-size: var(--step-1);
+        }
+
+        .calc-recommendation {
+            margin-top: var(--space-4);
+            padding: var(--space-4);
+            background: var(--accent-tint);
+            border-left: 3px solid var(--accent);
+            font-size: var(--step--1);
+        }
+
+        /* API Code Block */
+        pre.code-sample {
+            background: var(--ink);
+            color: #f1eee7;
+            padding: var(--space-5);
+            border-radius: var(--radius);
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        /* Footer */
+        .site-footer {
+            padding-block: var(--space-7);
+            border-top: 1px solid var(--rule);
+            font-size: var(--step--1);
+            color: var(--muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-4);
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid,
+            .workspace-grid,
+            .two-col-editorial,
+            .pricing-grid,
+            .calculator-band {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-meta {
+                border-left: none;
+                border-top: 1px solid var(--rule);
+                padding-left: 0;
+                padding-top: var(--space-4);
+            }
+
+            .workspace-pane + .workspace-pane,
+            .pricing-col + .pricing-col {
+                border-left: none;
+                border-top: 1px solid var(--rule);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container nav-inner">
+            <a href="#" class="brand-mark">
+                <span class="brand-latin">MatnStudio</span>
+                <span class="brand-urdu" lang="ur" dir="rtl">متن اسٹوڈیو</span>
+            </a>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="#workspace">OCR Studio</a>
+                <a href="#workflow">How It Works</a>
+                <a href="#use-cases">Industries</a>
+                <a href="#pricing">Pricing &amp; Calculator</a>
+                <a href="#enterprise">API &amp; On-Premise</a>
+                <a href="#pricing" class="btn-primary">License MatnStudio</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Editorial Hero -->
+        <section class="hero-intro">
+            <div class="container hero-grid">
+                <div>
+                    <span class="eyebrow">Urdu Document Intelligence Suite</span>
+                    <h1>Convert printed Urdu Nastaleeq documents into editable Unicode text.</h1>
+                    <p class="hero-lead">
+                        MatnStudio is a commercial optical character recognition studio engineered for high-resolution printed Urdu typography. Upload single text lines or full multi-line book pages and export clean, right-to-left manuscripts directly to Microsoft Word (.docx) or plain text (.txt).
+                    </p>
+                    <div style="margin-top: var(--space-6); display: flex; gap: var(--space-3); flex-wrap: wrap;">
+                        <a href="#workspace" class="btn-primary" style="padding: var(--space-3) var(--space-5); font-size: var(--step-0);">
+                            Open OCR Studio ↓
+                        </a>
+                        <a href="#pricing" class="btn-secondary" style="padding: var(--space-3) var(--space-4); font-size: var(--step-0);">
+                            View Pricing &amp; Plans
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <img src="/static/hero_ocr_3d.png" alt="3D Printed Urdu Nastaleeq OCR Document Digitization" class="hero-3d-img" id="hero3dImage">
+                </div>
+            </div>
+        </section>
+
+        <!-- Live OCR Workspace -->
+        <section id="workspace" class="workspace-section">
+            <div class="container">
+                <div class="workspace-grid">
+                    <!-- Left Column: Document Scan Input -->
+                    <div class="workspace-pane">
+                        <div class="pane-header">
+                            <h2 class="pane-title">1. Document Scan</h2>
+                            <div class="mode-switch" role="group" aria-label="Recognition Mode">
+                                <button type="button" class="mode-option active" id="modeLineBtn" onclick="setMode('line')">Single Text Line</button>
+                                <button type="button" class="mode-option" id="modePageBtn" onclick="setMode('page')">Full Document Page</button>
+                            </div>
+                        </div>
+
+                        <div class="drop-surface" id="dropZone" onclick="document.getElementById('scanInput').click()">
+                            <div class="drop-label-main" id="dropTitle">Select or drop a scanned Urdu image</div>
+                            <div class="drop-label-sub" id="dropSub">Supports high-resolution PNG, JPG, and scanned book pages</div>
+                            <input type="file" id="scanInput" accept="image/*" style="display:none" onchange="handleScanSelect()">
+                            <img id="previewImage" alt="Uploaded Urdu document preview">
+                        </div>
+
+                        <div class="workspace-actions">
+                            <button type="button" class="btn-primary" id="extractBtn" onclick="runExtraction()">Extract Urdu Text</button>
+                            <button type="button" class="btn-secondary" onclick="clearWorkspace()">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Editable Nastaleeq Manuscript & Exports -->
+                    <div class="workspace-pane">
+                        <div class="pane-header">
+                            <h2 class="pane-title">2. Extracted Urdu Manuscript</h2>
+                            <div class="export-bar">
+                                <button type="button" class="btn-secondary" onclick="exportDocx()">Download .DOCX</button>
+                                <button type="button" class="btn-secondary" onclick="exportTxt()">Download .TXT</button>
+                                <button type="button" class="btn-secondary" onclick="copyManuscript()">Copy Text</button>
+                            </div>
+                        </div>
+
+                        <textarea id="urduManuscript" class="urdu-editor" lang="ur" dir="rtl" placeholder="یہاں استخراج شدہ اردو متن ظاہر ہوگا۔ آپ ڈاؤن لوڈ کرنے سے پہلے متن میں ترمیم بھی کر سکتے ہیں..."></textarea>
+
+                        <div class="workspace-footer">
+                            <span id="workspaceStatus">Awaiting document scan</span>
+                            <span id="workspaceMetrics"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works & Use Cases Band -->
+        <section id="workflow" class="band-alt">
+            <div class="container">
+                <div class="two-col-editorial">
+                    <div>
+                        <span class="eyebrow">Recognition Pipeline</span>
+                        <h2>Engineered for diagonal Nastaleeq ligatures and dense page layouts.</h2>
+                        <p>
+                            Standard Latin OCR tools fail on Urdu script because Nastaleeq characters stack diagonally across sloping baselines (kashish) with overlapping dots (nuqtas). MatnStudio processes high-resolution visual features without slicing words apart.
+                        </p>
+                    </div>
+
+                    <div class="rule-list">
+                        <div class="rule-row">
+                            <span class="step-num">01</span>
+                            <div>
+                                <h3>Page Layout &amp; Line Segmentation</h3>
+                                <p>Full-page scans are automatically segmented into horizontal text lines in reading order from top to bottom while ignoring page borders and binding shadows.</p>
+                            </div>
+                        </div>
+                        <div class="rule-row">
+                            <span class="step-num">02</span>
+                            <div>
+                                <h3>High-Resolution Feature Extraction</h3>
+                                <p>Maintains full vertical and horizontal spatial resolution across 400-pixel width windows so multi-dot ligatures and compound words remain sharp.</p>
+                            </div>
+                        </div>
+                        <div class="rule-row">
+                            <span class="step-num">03</span>
+                            <div>
+                                <h3>Unicode Normalization &amp; Word Export</h3>
+                                <p>Produces clean right-to-left UTF-8 Urdu text formatted for direct editing inside Microsoft Word (.docx), publishing layouts, or searchable databases.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="use-cases" style="margin-top: var(--space-8);">
+                    <span class="eyebrow">Commercial Applications</span>
+                    <h2>Built for organizations digitizing Urdu print archives.</h2>
+                    <table class="spec-table">
+                        <tbody>
+                            <tr>
+                                <th>Book Publishers &amp; Literary Presses</th>
+                                <td>Convert out-of-print Urdu books, poetry collections, and historical editions into editable Microsoft Word manuscripts for re-typesetting and e-book publication.</td>
+                            </tr>
+                            <tr>
+                                <th>Legal, Judicial &amp; Revenue Records</th>
+                                <td>Digitize court judgments, FIR registers, affidavit scans, and land revenue documents into searchable text archives.</td>
+                            </tr>
+                            <tr>
+                                <th>University Libraries &amp; Research Centers</th>
+                                <td>Build full-text searchable digital repositories from scanned Urdu journals, dissertations, and periodical collections.</td>
+                            </tr>
+                            <tr>
+                                <th>News &amp; Media Monitoring</th>
+                                <td>Extract article text from printed Urdu newspaper clippings and press columns for indexing and translation workflows.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Business Model, 3-Tier PKR Pricing & Cost Calculator -->
+        <section id="pricing">
+            <div class="container">
+                <div class="section-header">
+                    <span class="eyebrow">Commercial Licensing &amp; Pricing</span>
+                    <h2>Pay per page, subscribe monthly, or own a lifetime license.</h2>
+                    <p>
+                        Transparent pricing in Pakistani Rupees (PKR) designed for individual researchers, publishing houses, and enterprise digitization teams.
+                    </p>
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Tier 1: Pay-Per-Page -->
+                    <div class="pricing-col">
+                        <div>
+                            <span class="tier-tag">Metered Credit Pack</span>
+                            <h3>Pay-Per-Page</h3>
+                            <div class="tier-price">Rs. 5 <span style="font-size: var(--step-0); font-weight: 400; color: var(--muted);">/ page</span></div>
+                            <div class="tier-unit">Sold in 500-page packs (Rs. 2,500) • Credits never expire</div>
+                            <ul class="tier-specs">
+                                <li>500 full-page or single-line extractions</li>
+                                <li>Full Nastaleeq Unicode recognition</li>
+                                <li>Direct Microsoft Word (.docx) &amp; .txt export</li>
+                                <li>No monthly commitment required</li>
+                            </ul>
+                        </div>
+                        <a href="#workspace" class="btn-secondary" onclick="selectPlan('Pay-Per-Page Pack (Rs. 2,500 / 500 Pages)')">Purchase 500-Page Pack</a>
+                    </div>
+
+                    <!-- Tier 2: Pro Monthly -->
+                    <div class="pricing-col featured-tier">
+                        <div>
+                            <span class="tier-tag">Publishing &amp; Studio Plan</span>
+                            <h3>Pro Monthly</h3>
+                            <div class="tier-price">Rs. 4,900 <span style="font-size: var(--step-0); font-weight: 400; color: var(--muted);">/ month</span></div>
+                            <div class="tier-unit">Includes 2,500 pages per month (Rs. 1.96 / page)</div>
+                            <ul class="tier-specs">
+                                <li>Up to 2,500 pages every month</li>
+                                <li>Priority full-page line detection &amp; OCR</li>
+                                <li>Editable .DOCX, .TXT &amp; batch workflow</li>
+                                <li>REST API key for custom document tools</li>
+                            </ul>
+                        </div>
+                        <a href="#workspace" class="btn-primary" onclick="selectPlan('Pro Monthly (Rs. 4,900 / month)')">Start Pro Subscription</a>
+                    </div>
+
+                    <!-- Tier 3: Lifetime License -->
+                    <div class="pricing-col">
+                        <div>
+                            <span class="tier-tag">One-Time Ownership</span>
+                            <h3>Lifetime License</h3>
+                            <div class="tier-price">Rs. 35,000 <span style="font-size: var(--step-0); font-weight: 400; color: var(--muted);">one-time</span></div>
+                            <div class="tier-unit">Unlimited pages forever • Zero recurring fees</div>
+                            <ul class="tier-specs">
+                                <li>Unlimited page &amp; book extractions forever</li>
+                                <li>Includes self-hosted offline server deployment</li>
+                                <li>Full commercial publishing &amp; agency rights</li>
+                                <li>Local REST API + lifetime model updates</li>
+                            </ul>
+                        </div>
+                        <a href="#workspace" class="btn-secondary" onclick="selectPlan('Lifetime License (Rs. 35,000 One-Time)')">Acquire Lifetime License</a>
+                    </div>
+                </div>
+
+                <!-- Interactive Page Cost & ROI Calculator -->
+                <div class="calculator-band">
+                    <div class="calc-controls">
+                        <span class="eyebrow">Cost Estimator</span>
+                        <h3>Calculate your per-page cost vs. Lifetime ownership</h3>
+                        <p style="font-size: var(--step--1); color: var(--muted);">
+                            Adjust your expected monthly page volume and project duration to compare total expenditure across all three licensing models.
+                        </p>
+
+                        <label for="pagesRange">
+                            <span>Pages digitized per month</span>
+                            <span id="pagesValue">1,000 pages</span>
+                        </label>
+                        <input type="range" id="pagesRange" min="100" max="5000" step="100" value="1000" oninput="updateCalculator()">
+
+                        <label for="monthsRange">
+                            <span>Usage duration</span>
+                            <span id="monthsValue">12 months</span>
+                        </label>
+                        <input type="range" id="monthsRange" min="1" max="36" step="1" value="12" oninput="updateCalculator()">
+                    </div>
+
+                    <div>
+                        <div class="calc-results">
+                            <div class="calc-row">
+                                <span>Total Volume (<span id="totalPagesLabel">12,000</span> pages)</span>
+                                <span style="color: var(--muted); font-size: var(--step--1);">Estimated Cumulative Cost</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>Pay-Per-Page (Rs. 5 / page)</span>
+                                <strong id="costPerPage">Rs. 60,000</strong>
+                            </div>
+                            <div class="calc-row">
+                                <span>Pro Monthly (Rs. 4,900 / mo)</span>
+                                <strong id="costMonthly">Rs. 58,800</strong>
+                            </div>
+                            <div class="calc-row">
+                                <span>Lifetime License (One-Time)</span>
+                                <strong id="costLifetime" style="color: var(--accent);">Rs. 35,000</strong>
+                            </div>
+                        </div>
+                        <div class="calc-recommendation" id="calcAdvice">
+                            With 12,000 total pages over 12 months, the <strong>Lifetime License (Rs. 35,000)</strong> saves you <strong>Rs. 25,000</strong> compared to Pay-Per-Page and pays for itself in 7 months.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Enterprise & REST API Section -->
+        <section id="enterprise" class="band-alt">
+            <div class="container two-col-editorial">
+                <div>
+                    <span class="eyebrow">REST API &amp; On-Premise Deployment</span>
+                    <h2>Integrate Urdu OCR directly into your document management system.</h2>
+                    <p>
+                        Organizations with strict data residency requirements can run MatnStudio entirely within their own private server environment or connect via our HTTP JSON endpoint.
+                    </p>
+                    <table class="spec-table">
+                        <tbody>
+                            <tr>
+                                <th>Endpoint</th>
+                                <td><code>POST /api/recognize</code> (Multipart form image + mode)</td>
+                            </tr>
+                            <tr>
+                                <th>Response</th>
+                                <td>UTF-8 JSON containing extracted Urdu lines and line count</td>
+                            </tr>
+                            <tr>
+                                <th>Deployment</th>
+                                <td>Cloud-hosted API or offline Windows / Linux Docker container</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- <div>
+                    <pre class="code-sample">curl -X POST http://127.0.0.1:5000/api/recognize \
+  -F "mode=page" \
+  -F "image=@urdu_document_page.jpg"
+
+# JSON Response:
+{
+  "num_lines": 18,
+  "text": "نواب جمشید کی سربراہی اور رہنمائی کی وجہ سے..."
+}</pre>
+                </div> -->
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div>
+                <strong>MatnStudio (متن اسٹوڈیو)</strong> — Engineered &amp; Developed by <strong>Sayed Rashid Hussain</strong> (سید راشد حسین).
+            </div>
+            <div>
+                Commercial Licensing &amp; Enterprise Inquiries • All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentMode = 'line';
+        let selectedFile = null;
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.getElementById('modeLineBtn').classList.toggle('active', mode === 'line');
+            document.getElementById('modePageBtn').classList.toggle('active', mode === 'page');
+        }
+
+        function handleScanSelect(fileObj) {
+            const input = document.getElementById('scanInput');
+            const file = fileObj || (input.files && input.files[0]);
+            if (!file) return;
+            selectedFile = file;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('previewImage');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                document.getElementById('dropTitle').innerText = 'Document scan loaded';
+                document.getElementById('dropSub').innerText = 'Click Extract Urdu Text below or select another scan';
+                document.getElementById('workspaceStatus').innerText = 'Document ready for extraction';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Drag and drop support without showing file names
+        const dropZone = document.getElementById('dropZone');
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', function() {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleScanSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        function clearWorkspace() {
+            selectedFile = null;
+            document.getElementById('scanInput').value = '';
+            const img = document.getElementById('previewImage');
+            img.src = '';
+            img.style.display = 'none';
+            document.getElementById('dropTitle').innerText = 'Select or drop a scanned Urdu image';
+            document.getElementById('dropSub').innerText = 'Supports high-resolution PNG, JPG, and scanned book pages';
+            document.getElementById('urduManuscript').value = '';
+            document.getElementById('workspaceStatus').innerText = 'Awaiting document scan';
+            document.getElementById('workspaceMetrics').innerText = '';
+        }
+
+        async function runExtraction() {
+            if (!selectedFile) {
+                alert('Please select or drop a scanned Urdu image first.');
+                return;
+            }
+
+            const btn = document.getElementById('extractBtn');
+            const status = document.getElementById('workspaceStatus');
+            const metrics = document.getElementById('workspaceMetrics');
+            const editor = document.getElementById('urduManuscript');
+
+            btn.disabled = true;
+            btn.innerText = currentMode === 'page' ? 'Segmenting lines & extracting text...' : 'Extracting Urdu text...';
+            status.innerText = 'Processing document scan...';
+
+            const formData = new FormData();
+            formData.append('mode', currentMode);
+            formData.append('image', selectedFile);
+
+            const t0 = performance.now();
+            try {
+                const res = await fetch('/api/recognize', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+
+                if (data.error) {
+                    status.innerText = 'Extraction error: ' + data.error;
+                } else {
+                    editor.value = data.text || '';
+                    if (data.annotated_image) {
+                        document.getElementById('previewImage').src = data.annotated_image;
+                    }
+                    status.innerText = 'Extraction complete';
+                    const linesLabel = data.num_lines === 1 ? '1 line extracted' : `${data.num_lines} lines extracted`;
+                    metrics.innerText = `${linesLabel} • ${elapsed}s`;
+                }
+            } catch (err) {
+                status.innerText = 'Unable to reach recognition service';
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Extract Urdu Text';
+            }
+        }
+
+        function copyManuscript() {
+            const text = document.getElementById('urduManuscript').value.trim();
+            if (!text) return;
+            navigator.clipboard.writeText(text);
+            document.getElementById('workspaceStatus').innerText = 'Manuscript copied to clipboard';
+        }
+
+        function exportTxt() {
+            const text = document.getElementById('urduManuscript').value.trim();
+            if (!text) {
+                alert('No Urdu text available to export.');
+                return;
+            }
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'MatnStudio_Urdu_Manuscript.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            document.getElementById('workspaceStatus').innerText = 'Exported .TXT file';
+        }
+
+        async function exportDocx() {
+            const text = document.getElementById('urduManuscript').value.trim();
+            if (!text) {
+                alert('No Urdu text available to export.');
+                return;
+            }
+            document.getElementById('workspaceStatus').innerText = 'Preparing Microsoft Word (.docx) file...';
+            try {
+                const res = await fetch('/api/export/docx', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+                if (!res.ok) throw new Error('Export failed');
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'MatnStudio_Urdu_Manuscript.docx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                document.getElementById('workspaceStatus').innerText = 'Exported Microsoft Word (.DOCX) file';
+            } catch (e) {
+                document.getElementById('workspaceStatus').innerText = 'Could not generate .DOCX file';
+            }
+        }
+
+        function selectPlan(planName) {
+            document.getElementById('workspaceStatus').innerText = 'Selected plan: ' + planName;
+        }
+
+        function updateCalculator() {
+            const pagesPerMonth = parseInt(document.getElementById('pagesRange').value, 10);
+            const months = parseInt(document.getElementById('monthsRange').value, 10);
+            const totalPages = pagesPerMonth * months;
+
+            document.getElementById('pagesValue').innerText = pagesPerMonth.toLocaleString() + ' pages';
+            document.getElementById('monthsValue').innerText = months + (months === 1 ? ' month' : ' months');
+            document.getElementById('totalPagesLabel').innerText = totalPages.toLocaleString();
+
+            const perPageCost = totalPages * 5;
+            const monthlyPacksNeeded = Math.ceil(pagesPerMonth / 2500);
+            const proMonthlyCost = monthlyPacksNeeded * 4900 * months;
+            const lifetimeCost = 35000;
+
+            document.getElementById('costPerPage').innerText = 'Rs. ' + perPageCost.toLocaleString();
+            document.getElementById('costMonthly').innerText = 'Rs. ' + proMonthlyCost.toLocaleString();
+            document.getElementById('costLifetime').innerText = 'Rs. ' + lifetimeCost.toLocaleString();
+
+            const advice = document.getElementById('calcAdvice');
+            if (perPageCost < proMonthlyCost && perPageCost < lifetimeCost) {
+                advice.innerHTML = `For <strong>${totalPages.toLocaleString()} total pages</strong> over ${months} month(s), the <strong>Pay-Per-Page Pack (Rs. 5/page)</strong> is your most economical option at <strong>Rs. ${perPageCost.toLocaleString()}</strong>.`;
+            } else if (proMonthlyCost < lifetimeCost) {
+                const savings = perPageCost - proMonthlyCost;
+                advice.innerHTML = `For <strong>${totalPages.toLocaleString()} total pages</strong>, the <strong>Pro Monthly Plan</strong> saves you <strong>Rs. ${savings.toLocaleString()}</strong> compared to Pay-Per-Page.`;
+            } else {
+                const savingsVsPerPage = perPageCost - lifetimeCost;
+                const savingsVsMonthly = proMonthlyCost - lifetimeCost;
+                advice.innerHTML = `With <strong>${totalPages.toLocaleString()} total pages</strong> over ${months} month(s), the <strong>Lifetime License (Rs. 35,000 one-time)</strong> saves you <strong>Rs. ${savingsVsPerPage.toLocaleString()}</strong> vs. Pay-Per-Page and <strong>Rs. ${savingsVsMonthly.toLocaleString()}</strong> vs. monthly billing.`;
+            }
+        }
+
+        updateCalculator();
+    </script>
+</body>
+</html>
+
