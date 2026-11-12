@@ -159,7 +159,8 @@
         .nav-links a:hover {
             color: var(--ink);
             text-decoration: underline;
-            
+            text-decoration-thickness: 2px;   /* Line ki motai (2px ya 3px) */
+            text-underline-offset: 5px;
         }
 
         .btn-primary {
@@ -393,11 +394,422 @@
 
         #previewImage {
             max-width: 100%;
-            max-height: 310px;
-            margin-top: var(--space-4);
+            max-height: 340px;
+            display: none;
+            transform-origin: 0 0;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .scan-toolbar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-alt);
+            border: 1px solid var(--rule);
+            border-bottom: none;
+            border-radius: var(--radius) var(--radius) 0 0;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+        }
+
+        .scan-toolbar.active {
+            display: flex;
+        }
+
+        .zoom-group {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .tool-btn {
+            background: var(--surface);
+            color: var(--ink);
             border: 1px solid var(--rule);
             border-radius: var(--radius);
+            padding: 3px 9px;
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tool-btn:hover {
+            background: var(--bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .tool-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .zoom-readout {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            min-width: 48px;
+            text-align: center;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .scan-viewport {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            overflow: auto;
+            background: var(--bg);
+            border: 1px solid var(--rule);
+            border-radius: 0 0 var(--radius) var(--radius);
             display: none;
+            cursor: grab;
+        }
+
+        .scan-viewport.active {
+            display: block;
+        }
+
+        .scan-viewport.dragging {
+            cursor: grabbing;
+        }
+
+        .scan-canvas-inner {
+            min-width: 100%;
+            min-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3);
+        }
+
+        .roi-stage {
+            position: relative;
+            display: inline-block;
+            line-height: 0;
+        }
+
+        .roi-selection-box {
+            display: none;
+            position: absolute;
+            border: 2px dashed var(--accent);
+            background: rgba(31, 58, 95, 0.14);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .pdf-strip-wrap {
+            display: none;
+            margin-top: var(--space-3);
+            padding: var(--space-3);
+            background: var(--bg-alt);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+        }
+
+        .pdf-strip-wrap.active {
+            display: block;
+        }
+
+        .pdf-strip-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-2);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .pdf-strip {
+            display: flex;
+            gap: var(--space-2);
+            overflow-x: auto;
+            padding-bottom: var(--space-1);
+        }
+
+        .pdf-thumb {
+            flex: 0 0 auto;
+            width: 68px;
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            background: var(--surface);
+            padding: 3px;
+            text-align: center;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+
+        .pdf-thumb.active {
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .pdf-thumb img {
+            width: 100%;
+            height: 76px;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .inspector-item.low-conf {
+            border-left: 4px solid #b45309;
+            background: rgba(180, 83, 9, 0.05);
+        }
+
+        .low-conf-flag {
+            display: inline-block;
+            margin-top: 3px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: #b45309;
+            font-weight: 600;
+        }
+
+        .translation-panel {
+            display: none;
+            flex-direction: column;
+            gap: var(--space-4);
+            flex: 1;
+            min-height: 280px;
+            padding: var(--space-5);
+            background: var(--bg);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+        }
+
+        .translation-panel.active {
+            display: flex;
+        }
+
+        .summary-box {
+            padding: var(--space-3) var(--space-4);
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-left: 3px solid var(--accent);
+            border-radius: var(--radius);
+            font-size: var(--step--1);
+        }
+
+        .summary-box ul {
+            margin: var(--space-2) 0 0;
+            padding-left: var(--space-5);
+            color: var(--muted);
+        }
+
+        .english-editor {
+            width: 100%;
+            flex: 1;
+            min-height: 170px;
+            padding: var(--space-3);
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.65;
+            color: var(--ink);
+            resize: vertical;
+        }
+
+        .preproc-bar {
+            margin-top: var(--space-3);
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        .preproc-bar label {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            cursor: pointer;
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .find-replace-bar {
+            display: none;
+            grid-template-columns: 1fr 1fr auto auto;
+            gap: var(--space-2);
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-alt);
+            border: 1px solid var(--rule);
+            border-bottom: none;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .find-replace-bar.active {
+            display: grid;
+        }
+
+        .find-replace-bar input {
+            padding: 5px 10px;
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            font-family: var(--font-urdu);
+            font-size: 1rem;
+            direction: rtl;
+            background: var(--surface);
+            color: var(--ink);
+        }
+
+        /* Line-by-Line Proofing & Zoom Inspector */
+        .line-inspector {
+            display: none;
+            margin-top: var(--space-6);
+            border: 1px solid var(--rule);
+            background: var(--surface);
+            border-radius: var(--radius);
+        }
+
+        .line-inspector.active {
+            display: block;
+        }
+
+        .inspector-header {
+            padding: var(--space-4) var(--space-6);
+            border-bottom: 1px solid var(--rule);
+            background: var(--bg-alt);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+        }
+
+        .inspector-list {
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .inspector-item {
+            display: grid;
+            grid-template-columns: 95px 1fr 1.25fr auto;
+            gap: var(--space-4);
+            align-items: center;
+            padding: var(--space-4) var(--space-6);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        .inspector-item:last-child {
+            border-bottom: none;
+        }
+
+        .inspector-item:hover {
+            background: var(--accent-tint);
+        }
+
+        .line-meta {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .line-meta strong {
+            display: block;
+            color: var(--accent);
+            font-size: 0.92rem;
+        }
+
+        .line-crop-wrap {
+            background: var(--bg);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: var(--space-2);
+            overflow-x: auto;
+            text-align: right;
+        }
+
+        .line-crop-img {
+            max-height: 54px;
+            width: auto;
+            display: inline-block;
+            vertical-align: middle;
+            transition: max-height 150ms ease;
+            cursor: zoom-in;
+        }
+
+        .line-crop-img.zoomed {
+            max-height: 125px;
+            cursor: zoom-out;
+        }
+
+        .line-edit-input {
+            width: 100%;
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            background: var(--bg);
+            color: var(--ink);
+            font-family: var(--font-urdu);
+            font-size: 1.35rem;
+            line-height: 2;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .line-edit-input:focus {
+            background: var(--surface);
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        /* Fullscreen Zoom Lightbox Modal */
+        .zoom-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(28, 27, 25, 0.92);
+            z-index: 9000;
+            flex-direction: column;
+        }
+
+        .zoom-modal.active {
+            display: flex;
+        }
+
+        .zoom-modal-bar {
+            padding: var(--space-3) var(--space-6);
+            background: #1c1b19;
+            border-bottom: 1px solid #334155;
+            color: #faf8f4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-4);
+        }
+
+        .zoom-modal-Stage {
+            flex: 1;
+            overflow: auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: var(--space-6);
+            cursor: grab;
+        }
+
+        .zoom-modal-Stage img {
+            max-width: none;
+            border: 1px solid #334155;
+            transition: width 100ms ease;
         }
 
         .workspace-actions {
@@ -671,6 +1083,34 @@
             gap: var(--space-4);
         }
 
+        .custom-toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: #1c1b19;
+            color: #faf8f4;
+            border: 1px solid #334155;
+            border-left: 4px solid var(--accent);
+            padding: 12px 22px;
+            border-radius: var(--radius);
+            font-size: var(--step--1);
+            font-weight: 500;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 180ms ease, transform 180ms ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .custom-toast.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0);
+        }
+
         @media (max-width: 900px) {
             .hero-grid,
             .workspace-grid,
@@ -750,7 +1190,7 @@
         <section id="workspace" class="workspace-section">
             <div class="container">
                 <div class="workspace-grid">
-                    <!-- Left Column: Document Scan Input -->
+                    <!-- Left Column: Document Scan Input & Interactive Zoom Viewport -->
                     <div class="workspace-pane">
                         <div class="pane-header">
                             <h2 class="pane-title">1. Document Scan</h2>
@@ -760,11 +1200,54 @@
                             </div>
                         </div>
 
+                        <!-- Interactive Zoom, ROI Manual Crop & Layer Toggle Toolbar -->
+                        <div class="scan-toolbar" id="scanToolbar">
+                            <div class="zoom-group">
+                                <button type="button" class="tool-btn" onclick="adjustScanZoom(-0.25)" title="Zoom Out">−</button>
+                                <span class="zoom-readout" id="zoomReadout">100%</span>
+                                <button type="button" class="tool-btn" onclick="adjustScanZoom(0.25)" title="Zoom In">+</button>
+                                <button type="button" class="tool-btn" onclick="resetScanZoom()" title="Reset to 100%">Reset</button>
+                                <button type="button" class="tool-btn" onclick="openFullscreenModal()" title="Full-Screen Zoom Inspector">Fullscreen</button>
+                            </div>
+                            <div class="zoom-group">
+                                <button type="button" class="tool-btn" id="roiModeBtn" onclick="toggleRoiMode()" title="Draw manual rectangle crop for Region-of-Interest OCR">Select Region</button>
+                                <button type="button" class="tool-btn" id="clearRoiBtn" style="display:none;" onclick="clearRoiSelection()">Clear Crop</button>
+                                <button type="button" class="tool-btn active" id="toggleBoxesBtn" style="display:none;" onclick="toggleAnnotatedView()">Boxes: ON</button>
+                                <button type="button" class="tool-btn" onclick="document.getElementById('scanInput').click()">Change File</button>
+                            </div>
+                        </div>
+
                         <div class="drop-surface" id="dropZone" onclick="document.getElementById('scanInput').click()">
-                            <div class="drop-label-main" id="dropTitle">Select or drop a scanned Urdu image</div>
-                            <div class="drop-label-sub" id="dropSub">Supports high-resolution PNG, JPG, and scanned book pages</div>
-                            <input type="file" id="scanInput" accept="image/*" style="display:none" onchange="handleScanSelect()">
-                            <img id="previewImage" alt="Uploaded Urdu document preview">
+                            <div class="drop-label-main" id="dropTitle">Select or drop a scanned Urdu image or multi-page PDF book</div>
+                            <div class="drop-label-sub" id="dropSub">Supports high-resolution PNG, JPG, WEBP, and multi-page .PDF documents</div>
+                            <input type="file" id="scanInput" accept="image/*,.pdf" style="display:none" onchange="handleScanSelect()">
+                        </div>
+
+                        <!-- Zoomable & Pannable Scan Viewport with ROI Overlay -->
+                        <div class="scan-viewport" id="scanViewport">
+                            <div class="scan-canvas-inner" id="scanCanvasInner">
+                                <div class="roi-stage" id="roiStage">
+                                    <img id="previewImage" alt="Uploaded Urdu document preview">
+                                    <div class="roi-selection-box" id="roiSelectionBox"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Multi-Page PDF Thumbnail Strip -->
+                        <div class="pdf-strip-wrap" id="pdfStripWrap">
+                            <div class="pdf-strip-head">
+                                <span id="pdfStripLabel">PDF Book Pages</span>
+                                <button type="button" class="tool-btn active" id="extractAllPdfBtn" onclick="extractAllPdfPages()">Extract All PDF Pages</button>
+                            </div>
+                            <div class="pdf-strip" id="pdfStrip"></div>
+                        </div>
+
+                        <div class="preproc-bar">
+                            <label for="enhanceCheck">
+                                <input type="checkbox" id="enhanceCheck" checked style="accent-color: var(--accent);">
+                                <span>Auto-Deskew &amp; CLAHE Contrast Restoration</span>
+                            </label>
+                            <span id="scanHintText">Scroll wheel to zoom • Drag image to pan</span>
                         </div>
 
                         <div class="workspace-actions">
@@ -773,27 +1256,98 @@
                         </div>
                     </div>
 
-                    <!-- Right Column: Editable Nastaleeq Manuscript & Exports -->
+                    <!-- Right Column: Editable Nastaleeq Manuscript, Audio TTS, Translation & Exports -->
                     <div class="workspace-pane">
                         <div class="pane-header">
                             <h2 class="pane-title">2. Extracted Urdu Manuscript</h2>
                             <div class="export-bar">
-                                <button type="button" class="btn-secondary" onclick="exportDocx()">Download .DOCX</button>
-                                <button type="button" class="btn-secondary" onclick="exportTxt()">Download .TXT</button>
-                                <button type="button" class="btn-secondary" onclick="copyManuscript()">Copy Text</button>
+                                <button type="button" class="tool-btn" onclick="adjustEditorFont(-0.15)" title="Decrease Urdu Font Size">A−</button>
+                                <button type="button" class="tool-btn" onclick="adjustEditorFont(0.15)" title="Increase Urdu Font Size">A+</button>
+                                <button type="button" class="tool-btn" id="ttsBtn" onclick="toggleUrduSpeech()" title="Listen to Urdu text aloud for proofreading">Listen Audio</button>
+                                <button type="button" class="tool-btn" id="translateTabBtn" onclick="toggleTranslationPanel()" title="Translate Urdu manuscript to English &amp; view summary">English Translate</button>
+                                <button type="button" class="tool-btn" id="findToggleBtn" onclick="toggleFindBar()">Find / Replace</button>
+                                <button type="button" class="btn-secondary" onclick="exportDocx()">.DOCX</button>
+                                <button type="button" class="btn-secondary" onclick="exportTxt()">.TXT</button>
+                                <button type="button" class="btn-secondary" onclick="exportJson()">.JSON</button>
+                                <button type="button" class="btn-secondary" onclick="copyManuscript()">Copy</button>
                             </div>
                         </div>
 
-                        <textarea id="urduManuscript" class="urdu-editor" lang="ur" dir="rtl" placeholder="یہاں استخراج شدہ اردو متن ظاہر ہوگا۔ آپ ڈاؤن لوڈ کرنے سے پہلے متن میں ترمیم بھی کر سکتے ہیں..."></textarea>
+                        <!-- Urdu Find & Replace Proofreading Bar -->
+                        <div class="find-replace-bar" id="findReplaceBar">
+                            <input type="text" id="findInput" placeholder="تلاش کریں (Find Urdu word)...">
+                            <input type="text" id="replaceInput" placeholder="تبدیل کریں (Replace with)...">
+                            <button type="button" class="tool-btn" onclick="runReplaceOne()">Replace</button>
+                            <button type="button" class="tool-btn active" onclick="runReplaceAll()">Replace All</button>
+                        </div>
+
+                        <textarea id="urduManuscript" class="urdu-editor" lang="ur" dir="rtl" oninput="updateLiveStats()" placeholder="یہاں استخراج شدہ اردو متن ظاہر ہوگا۔ آپ ڈاؤن لوڈ کرنے سے پہلے متن میں ترمیم بھی کر سکتے ہیں..."></textarea>
+
+                        <!-- One-Click Urdu-to-English Translation & Executive Summary Panel -->
+                        <div class="translation-panel" id="translationPanel">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;">
+                                <div>
+                                    <strong style="font-family: var(--font-head);">English Translation &amp; Document Summary</strong>
+                                    <span id="translationStats" style="color: var(--muted); font-size: 0.82rem; margin-left: 8px;"></span>
+                                </div>
+                                <div class="zoom-group">
+                                    <button type="button" class="tool-btn" onclick="runUrduTranslation()">Refresh Translation</button>
+                                    <button type="button" class="tool-btn" onclick="copyEnglishTranslation()">Copy English</button>
+                                    <button type="button" class="tool-btn active" onclick="toggleTranslationPanel()">Back to Urdu Editor</button>
+                                </div>
+                            </div>
+                            <div class="summary-box">
+                                <strong>Executive Summary (Key Points)</strong>
+                                <ul id="summaryPointsList">
+                                    <li>Click "Refresh Translation" or extract Urdu text first to generate summary points.</li>
+                                </ul>
+                            </div>
+                            <textarea id="englishTranslationBox" class="english-editor" placeholder="English translation of the extracted Urdu manuscript will appear here..."></textarea>
+                        </div>
 
                         <div class="workspace-footer">
                             <span id="workspaceStatus">Awaiting document scan</span>
-                            <span id="workspaceMetrics"></span>
+                            <span id="workspaceMetrics">0 words • 0 chars</span>
                         </div>
                     </div>
                 </div>
+
+                <!-- Detected Line-by-Line Proofing & Zoom Inspector -->
+                <div class="line-inspector" id="lineInspectorPanel">
+                    <div class="inspector-header">
+                        <div>
+                            <strong style="font-family: var(--font-head); font-size: var(--step-0);">3. Detected Line-by-Line Zoom &amp; Proofing Inspector</strong>
+                            <span style="color: var(--muted); font-size: var(--step--1); margin-left: var(--space-3);" id="inspectorSub">Amber rows mark low-confidence lines (&lt;85%) requiring proofreader review.</span>
+                        </div>
+                        <div class="zoom-group">
+                            <button type="button" class="tool-btn" id="filterLowConfBtn" onclick="toggleLowConfFilter()">Filter: Low Confidence Only</button>
+                            <button type="button" class="tool-btn" onclick="resetScanZoom()">Reset Page View</button>
+                        </div>
+                    </div>
+                    <div class="inspector-list" id="inspectorList"></div>
+                </div>
             </div>
         </section>
+
+        <!-- Fullscreen Image Zoom Lightbox Modal -->
+        <div class="zoom-modal" id="zoomModal">
+            <div class="zoom-modal-bar">
+                <div>
+                    <strong>Document Scan Inspector</strong>
+                    <span style="color: #9ca3af; font-size: 0.85rem; margin-left: 12px;">Use buttons below or scroll to inspect detected YOLOv8m Urdu text lines</span>
+                </div>
+                <div class="zoom-group">
+                    <button type="button" class="tool-btn" onclick="adjustModalZoom(-0.3)">Zoom −</button>
+                    <span class="zoom-readout" id="modalZoomReadout" style="color: #ffffff;">100%</span>
+                    <button type="button" class="tool-btn" onclick="adjustModalZoom(0.3)">Zoom +</button>
+                    <button type="button" class="tool-btn" onclick="resetModalZoom()">100%</button>
+                    <button type="button" class="tool-btn active" onclick="closeFullscreenModal()">Close</button>
+                </div>
+            </div>
+            <div class="zoom-modal-Stage" id="modalStage">
+                <img id="modalZoomImage" alt="Fullscreen Urdu document scan">
+            </div>
+        </div>
 
         <!-- How It Works & Use Cases Band -->
         <section id="workflow" class="band-alt">
@@ -1027,6 +1581,30 @@
     <script>
         let currentMode = 'line';
         let selectedFile = null;
+        let originalDataUrl = '';
+        let annotatedDataUrl = '';
+        let showingAnnotated = true;
+        let currentZoom = 1.0;
+        let modalZoom = 1.0;
+        let editorFontRem = 1.65;
+        let lastExtractionData = null;
+
+        // PDF Book state
+        let pdfPages = [];
+        let activePdfPageIndex = -1;
+
+        // Manual ROI Crop state
+        let roiModeActive = false;
+        let isDrawingRoi = false;
+        let roiStart = { x: 0, y: 0 };
+        let roiNormCoords = null; // { x1, y1, x2, y2 } in 0..1
+
+        // Low-Confidence filter state
+        let filterLowConfOnly = false;
+
+        // Audio TTS state
+        let ttsAudio = null;
+        let isPlayingTts = false;
 
         function setMode(mode) {
             currentMode = mode;
@@ -1034,25 +1612,374 @@
             document.getElementById('modePageBtn').classList.toggle('active', mode === 'page');
         }
 
-        function handleScanSelect(fileObj) {
+        async function handleScanSelect(fileObj) {
             const input = document.getElementById('scanInput');
             const file = fileObj || (input.files && input.files[0]);
             if (!file) return;
             selectedFile = file;
+            clearRoiSelection();
+
+            if (file.name.toLowerCase().endsWith('.pdf') || file.type === 'application/pdf') {
+                setMode('page');
+                document.getElementById('workspaceStatus').innerText = 'Rendering PDF book pages...';
+                const formData = new FormData();
+                formData.append('pdf', file);
+                try {
+                    const res = await fetch('/api/pdf/render', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data.error || !data.pages || data.pages.length === 0) {
+                        showToast('PDF لوڈ کرنے میں دشواری (Could not render PDF): ' + (data.error || 'Empty'));
+                        return;
+                    }
+                    pdfPages = data.pages;
+                    renderPdfStrip(data.total_pages);
+                    selectPdfPage(0);
+                    showToast(`PDF کتاب کے ${data.rendered_pages} صفحات لوڈ ہو گئے (PDF pages loaded).`);
+                } catch (err) {
+                    showToast('PDF سروس سے رابطہ نہیں ہو سکا (PDF render error).');
+                }
+                return;
+            }
+
+            // Standard image file
+            pdfPages = [];
+            activePdfPageIndex = -1;
+            document.getElementById('pdfStripWrap').classList.remove('active');
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const img = document.getElementById('previewImage');
-                img.src = e.target.result;
-                img.style.display = 'block';
-                document.getElementById('dropTitle').innerText = 'Document scan loaded';
-                document.getElementById('dropSub').innerText = 'Click Extract Urdu Text below or select another scan';
-                document.getElementById('workspaceStatus').innerText = 'Document ready for extraction';
+                loadPreviewDataUrl(e.target.result, 'Document ready for extraction');
             };
             reader.readAsDataURL(file);
         }
 
-        // Drag and drop support without showing file names
+        function loadPreviewDataUrl(dataUrl, statusMsg) {
+            originalDataUrl = dataUrl;
+            annotatedDataUrl = '';
+            showingAnnotated = false;
+
+            const img = document.getElementById('previewImage');
+            img.src = originalDataUrl;
+            img.style.display = 'block';
+
+            document.getElementById('dropZone').style.display = 'none';
+            document.getElementById('scanToolbar').classList.add('active');
+            document.getElementById('scanViewport').classList.add('active');
+            document.getElementById('toggleBoxesBtn').style.display = 'none';
+            resetScanZoom();
+
+            if (statusMsg) {
+                document.getElementById('workspaceStatus').innerText = statusMsg;
+            }
+        }
+
+        function renderPdfStrip(totalPages) {
+            const wrap = document.getElementById('pdfStripWrap');
+            const strip = document.getElementById('pdfStrip');
+            document.getElementById('pdfStripLabel').innerText = `PDF Book (${pdfPages.length} of ${totalPages} pages ready)`;
+            strip.innerHTML = '';
+
+            pdfPages.forEach((p, idx) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'pdf-thumb' + (idx === 0 ? ' active' : '');
+                thumb.id = 'pdfThumb_' + idx;
+                thumb.innerHTML = `<img src="${p.image}" alt="Page ${p.page_num}"><span>Page ${p.page_num}</span>`;
+                thumb.onclick = function() {
+                    selectPdfPage(idx);
+                };
+                strip.appendChild(thumb);
+            });
+            wrap.classList.add('active');
+        }
+
+        function selectPdfPage(idx) {
+            if (!pdfPages[idx]) return;
+            activePdfPageIndex = idx;
+            document.querySelectorAll('.pdf-thumb').forEach((el, i) => {
+                el.classList.toggle('active', i === idx);
+            });
+            clearRoiSelection();
+            loadPreviewDataUrl(pdfPages[idx].image, `PDF Page ${pdfPages[idx].page_num} selected`);
+        }
+
+        async function extractAllPdfPages() {
+            if (!pdfPages || pdfPages.length === 0) return;
+            const btn = document.getElementById('extractAllPdfBtn');
+            const mainBtn = document.getElementById('extractBtn');
+            const editor = document.getElementById('urduManuscript');
+            const enhance = document.getElementById('enhanceCheck').checked;
+
+            btn.disabled = true;
+            mainBtn.disabled = true;
+            setMode('page');
+
+            let combinedPagesText = [];
+            let allLines = [];
+            let totalLinesCount = 0;
+            const t0 = performance.now();
+
+            for (let i = 0; i < pdfPages.length; i++) {
+                const p = pdfPages[i];
+                selectPdfPage(i);
+                document.getElementById('workspaceStatus').innerText = `Extracting PDF Page ${p.page_num} of ${pdfPages.length}...`;
+                btn.innerText = `Page ${p.page_num}/${pdfPages.length}...`;
+
+                const formData = new FormData();
+                formData.append('mode', 'page');
+                formData.append('enhance', enhance ? 'true' : 'false');
+                formData.append('image_base64', p.image);
+
+                try {
+                    const res = await fetch('/api/recognize', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data.text) {
+                        combinedPagesText.push(`=== [صفحہ نمبر ${p.page_num}] ===\n${data.text}`);
+                        totalLinesCount += (data.num_lines || 0);
+                        if (data.lines) {
+                            data.lines.forEach(ln => {
+                                allLines.push(Object.assign({}, ln, { page_num: p.page_num }));
+                            });
+                        }
+                    }
+                    editor.value = combinedPagesText.join('\n\n');
+                    updateLiveStats();
+                } catch (e) {}
+            }
+
+            const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+            renderLineInspector(allLines);
+            document.getElementById('workspaceStatus').innerText = `Completed all ${pdfPages.length} PDF pages`;
+            updateLiveStats(`${pdfPages.length} PDF pages • ${totalLinesCount} lines • ${elapsed}s`);
+            btn.disabled = false;
+            mainBtn.disabled = false;
+            btn.innerText = 'Extract All PDF Pages';
+            showToast(`تمام ${pdfPages.length} صفحات کا اردو متن نکال لیا گیا (All PDF pages extracted).`);
+        }
+
+        // Interactive Manual Crop / Region-of-Interest (ROI) Selector
+        function toggleRoiMode() {
+            roiModeActive = !roiModeActive;
+            const btn = document.getElementById('roiModeBtn');
+            btn.classList.toggle('active', roiModeActive);
+            btn.innerText = roiModeActive ? 'Drawing ROI (Drag on Image)' : 'Select Region';
+            document.getElementById('scanViewport').style.cursor = roiModeActive ? 'crosshair' : 'grab';
+            if (roiModeActive) {
+                showToast('تصویر کے کسی بھی حصے پر ماؤس ڈریگ کر کے باکس بنائیں (Drag a box over the region you want to OCR).');
+            }
+        }
+
+        function clearRoiSelection() {
+            roiNormCoords = null;
+            roiModeActive = false;
+            const box = document.getElementById('roiSelectionBox');
+            if (box) box.style.display = 'none';
+            const roiBtn = document.getElementById('roiModeBtn');
+            if (roiBtn) {
+                roiBtn.classList.remove('active');
+                roiBtn.innerText = 'Select Region';
+            }
+            const clearBtn = document.getElementById('clearRoiBtn');
+            if (clearBtn) clearBtn.style.display = 'none';
+            document.getElementById('scanViewport').style.cursor = 'grab';
+        }
+
+        const roiStage = document.getElementById('roiStage');
+        const roiBox = document.getElementById('roiSelectionBox');
+
+        roiStage.addEventListener('mousedown', function(e) {
+            if (!roiModeActive) return;
+            e.stopPropagation();
+            e.preventDefault();
+            isDrawingRoi = true;
+            const rect = roiStage.getBoundingClientRect();
+            roiStart.x = e.clientX - rect.left;
+            roiStart.y = e.clientY - rect.top;
+            roiBox.style.left = roiStart.x + 'px';
+            roiBox.style.top = roiStart.y + 'px';
+            roiBox.style.width = '0px';
+            roiBox.style.height = '0px';
+            roiBox.style.display = 'block';
+        });
+
+        window.addEventListener('mousemove', function(e) {
+            if (!isDrawingRoi) return;
+            const rect = roiStage.getBoundingClientRect();
+            const curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+            const x1 = Math.min(roiStart.x, curX);
+            const y1 = Math.min(roiStart.y, curY);
+            const w = Math.abs(curX - roiStart.x);
+            const h = Math.abs(curY - roiStart.y);
+            roiBox.style.left = x1 + 'px';
+            roiBox.style.top = y1 + 'px';
+            roiBox.style.width = w + 'px';
+            roiBox.style.height = h + 'px';
+        });
+
+        window.addEventListener('mouseup', function() {
+            if (!isDrawingRoi) return;
+            isDrawingRoi = false;
+            const img = document.getElementById('previewImage');
+            const w = parseFloat(roiBox.style.width) || 0;
+            const h = parseFloat(roiBox.style.height) || 0;
+            if (w > 12 && h > 12 && img.clientWidth > 0 && img.clientHeight > 0) {
+                const x1 = parseFloat(roiBox.style.left) || 0;
+                const y1 = parseFloat(roiBox.style.top) || 0;
+                roiNormCoords = {
+                    x1: +(x1 / img.clientWidth).toFixed(4),
+                    y1: +(y1 / img.clientHeight).toFixed(4),
+                    x2: +((x1 + w) / img.clientWidth).toFixed(4),
+                    y2: +((y1 + h) / img.clientHeight).toFixed(4)
+                };
+                roiModeActive = false;
+                document.getElementById('roiModeBtn').classList.remove('active');
+                document.getElementById('roiModeBtn').innerText = 'Region Selected';
+                document.getElementById('clearRoiBtn').style.display = 'inline-block';
+                document.getElementById('scanViewport').style.cursor = 'grab';
+                document.getElementById('workspaceStatus').innerText = 'Custom Region (ROI) selected — click Extract Urdu Text';
+            } else {
+                roiBox.style.display = 'none';
+            }
+        });
+
+        function applyScanZoom() {
+            const img = document.getElementById('previewImage');
+            if (!img || !img.src) return;
+            if (currentZoom === 1.0) {
+                img.style.maxWidth = '100%';
+                img.style.maxHeight = '315px';
+                img.style.width = 'auto';
+            } else {
+                const baseW = img.naturalWidth ? Math.min(img.naturalWidth, 540) : 460;
+                img.style.maxWidth = 'none';
+                img.style.maxHeight = 'none';
+                img.style.width = Math.round(baseW * currentZoom) + 'px';
+            }
+            document.getElementById('zoomReadout').innerText = Math.round(currentZoom * 100) + '%';
+        }
+
+        function adjustScanZoom(delta) {
+            currentZoom = Math.min(4.5, Math.max(0.5, +(currentZoom + delta).toFixed(2)));
+            applyScanZoom();
+        }
+
+        function resetScanZoom() {
+            currentZoom = 1.0;
+            applyScanZoom();
+            const vp = document.getElementById('scanViewport');
+            vp.scrollTop = 0;
+            vp.scrollLeft = 0;
+        }
+
+        function toggleAnnotatedView() {
+            if (!annotatedDataUrl) return;
+            showingAnnotated = !showingAnnotated;
+            const img = document.getElementById('previewImage');
+            img.src = showingAnnotated ? annotatedDataUrl : originalDataUrl;
+            const btn = document.getElementById('toggleBoxesBtn');
+            btn.innerText = showingAnnotated ? 'Boxes: ON' : 'Boxes: OFF';
+            btn.classList.toggle('active', showingAnnotated);
+        }
+
+        function zoomToLine(bbox) {
+            if (!bbox || bbox.length < 4) return;
+            const img = document.getElementById('previewImage');
+            const vp = document.getElementById('scanViewport');
+            if (annotatedDataUrl && !showingAnnotated) {
+                toggleAnnotatedView();
+            }
+            currentZoom = 2.5;
+            applyScanZoom();
+
+            setTimeout(() => {
+                const natW = (lastExtractionData && lastExtractionData.img_width) || img.naturalWidth || 1;
+                const natH = (lastExtractionData && lastExtractionData.img_height) || img.naturalHeight || 1;
+                const renderedW = img.clientWidth || 500;
+                const renderedH = img.clientHeight || 500;
+                const scaleX = renderedW / natW;
+                const scaleY = renderedH / natH;
+
+                const cx = ((bbox[0] + bbox[2]) / 2) * scaleX;
+                const cy = ((bbox[1] + bbox[3]) / 2) * scaleY;
+
+                vp.scrollTo({
+                    left: Math.max(0, cx - vp.clientWidth / 2),
+                    top: Math.max(0, cy - vp.clientHeight / 2),
+                    behavior: 'smooth'
+                });
+                vp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 60);
+        }
+
+        // Mouse-wheel zoom and click-drag panning inside Scan Viewport
+        const scanViewport = document.getElementById('scanViewport');
+        let isDraggingScan = false;
+        let dragStartX = 0, dragStartY = 0, scrollStartLeft = 0, scrollStartTop = 0;
+
+        scanViewport.addEventListener('wheel', function(e) {
+            if (!originalDataUrl) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.2 : -0.2;
+            adjustScanZoom(delta);
+        }, { passive: false });
+
+        scanViewport.addEventListener('mousedown', function(e) {
+            if (roiModeActive) return;
+            isDraggingScan = true;
+            scanViewport.classList.add('dragging');
+            dragStartX = e.pageX - scanViewport.offsetLeft;
+            dragStartY = e.pageY - scanViewport.offsetTop;
+            scrollStartLeft = scanViewport.scrollLeft;
+            scrollStartTop = scanViewport.scrollTop;
+        });
+
+        window.addEventListener('mouseup', function() {
+            isDraggingScan = false;
+            scanViewport.classList.remove('dragging');
+        });
+
+        scanViewport.addEventListener('mousemove', function(e) {
+            if (!isDraggingScan || roiModeActive) return;
+            e.preventDefault();
+            const x = e.pageX - scanViewport.offsetLeft;
+            const y = e.pageY - scanViewport.offsetTop;
+            scanViewport.scrollLeft = scrollStartLeft - (x - dragStartX);
+            scanViewport.scrollTop = scrollStartTop - (y - dragStartY);
+        });
+
+        // Fullscreen Lightbox Modal Controls
+        function openFullscreenModal() {
+            const src = document.getElementById('previewImage').src;
+            if (!src) return;
+            const modalImg = document.getElementById('modalZoomImage');
+            modalImg.src = src;
+            modalZoom = 1.0;
+            applyModalZoom();
+            document.getElementById('zoomModal').classList.add('active');
+        }
+
+        function closeFullscreenModal() {
+            document.getElementById('zoomModal').classList.remove('active');
+        }
+
+        function applyModalZoom() {
+            const modalImg = document.getElementById('modalZoomImage');
+            const baseW = modalImg.naturalWidth ? Math.min(modalImg.naturalWidth, 1100) : 900;
+            modalImg.style.width = Math.round(baseW * modalZoom) + 'px';
+            document.getElementById('modalZoomReadout').innerText = Math.round(modalZoom * 100) + '%';
+        }
+
+        function adjustModalZoom(delta) {
+            modalZoom = Math.min(4.0, Math.max(0.4, +(modalZoom + delta).toFixed(2)));
+            applyModalZoom();
+        }
+
+        function resetModalZoom() {
+            modalZoom = 1.0;
+            applyModalZoom();
+        }
+
+        // Drag and drop support
         const dropZone = document.getElementById('dropZone');
         dropZone.addEventListener('dragover', function(e) {
             e.preventDefault();
@@ -1071,27 +1998,306 @@
 
         function clearWorkspace() {
             selectedFile = null;
+            originalDataUrl = '';
+            annotatedDataUrl = '';
+            lastExtractionData = null;
+            pdfPages = [];
+            activePdfPageIndex = -1;
+            clearRoiSelection();
+            stopUrduSpeech();
             document.getElementById('scanInput').value = '';
             const img = document.getElementById('previewImage');
             img.src = '';
             img.style.display = 'none';
-            document.getElementById('dropTitle').innerText = 'Select or drop a scanned Urdu image';
-            document.getElementById('dropSub').innerText = 'Supports high-resolution PNG, JPG, and scanned book pages';
+            document.getElementById('dropZone').style.display = 'flex';
+            document.getElementById('scanToolbar').classList.remove('active');
+            document.getElementById('scanViewport').classList.remove('active');
+            document.getElementById('pdfStripWrap').classList.remove('active');
+            document.getElementById('lineInspectorPanel').classList.remove('active');
+            document.getElementById('inspectorList').innerHTML = '';
             document.getElementById('urduManuscript').value = '';
             document.getElementById('workspaceStatus').innerText = 'Awaiting document scan';
-            document.getElementById('workspaceMetrics').innerText = '';
+            document.getElementById('workspaceMetrics').innerText = '0 words • 0 chars';
+        }
+
+        function showToast(message) {
+            let toast = document.getElementById('appToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'appToast';
+                toast.className = 'custom-toast';
+                document.body.appendChild(toast);
+            }
+            toast.innerText = message;
+            toast.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        function updateLiveStats(extraSuffix) {
+            const text = document.getElementById('urduManuscript').value.trim();
+            const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+            const chars = text.length;
+            const base = `${words} words • ${chars} chars`;
+            document.getElementById('workspaceMetrics').innerText = extraSuffix ? `${extraSuffix} • ${base}` : base;
+        }
+
+        function adjustEditorFont(delta) {
+            editorFontRem = Math.min(2.7, Math.max(1.2, +(editorFontRem + delta).toFixed(2)));
+            document.getElementById('urduManuscript').style.fontSize = editorFontRem + 'rem';
+        }
+
+        function toggleFindBar() {
+            const bar = document.getElementById('findReplaceBar');
+            const btn = document.getElementById('findToggleBtn');
+            bar.classList.toggle('active');
+            btn.classList.toggle('active', bar.classList.contains('active'));
+        }
+
+        function runReplaceOne() {
+            const findStr = document.getElementById('findInput').value;
+            const repStr = document.getElementById('replaceInput').value;
+            if (!findStr) return;
+            const editor = document.getElementById('urduManuscript');
+            if (editor.value.includes(findStr)) {
+                editor.value = editor.value.replace(findStr, repStr);
+                updateLiveStats();
+                showToast('پہلا لفظ تبدیل کر دیا گیا (Replaced first match).');
+            } else {
+                showToast('مطلوبہ لفظ نہیں ملا (Word not found).');
+            }
+        }
+
+        function runReplaceAll() {
+            const findStr = document.getElementById('findInput').value;
+            const repStr = document.getElementById('replaceInput').value;
+            if (!findStr) return;
+            const editor = document.getElementById('urduManuscript');
+            if (editor.value.includes(findStr)) {
+                editor.value = editor.value.split(findStr).join(repStr);
+                updateLiveStats();
+                showToast('تمام الفاظ تبدیل کر دیے گئے (Replaced all matches).');
+            } else {
+                showToast('مطلوبہ لفظ نہیں ملا (Word not found).');
+            }
+        }
+
+        // Urdu Text-to-Speech (Audio Read-Aloud for Proofreading)
+        function stopUrduSpeech() {
+            isPlayingTts = false;
+            if (ttsAudio) {
+                ttsAudio.pause();
+                ttsAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const btn = document.getElementById('ttsBtn');
+            if (btn) {
+                btn.classList.remove('active');
+                btn.innerText = 'Listen Audio';
+            }
+        }
+
+        function toggleUrduSpeech() {
+            if (isPlayingTts) {
+                stopUrduSpeech();
+                return;
+            }
+            const text = document.getElementById('urduManuscript').value.trim();
+            if (!text) {
+                showToast('سننے کے لیے پہلے اردو متن نکالیں (No Urdu text to read aloud).');
+                return;
+            }
+            isPlayingTts = true;
+            const btn = document.getElementById('ttsBtn');
+            btn.classList.add('active');
+            btn.innerText = 'Stop Audio';
+
+            const chunks = text.split(/[\n۔!؟]+/).map(s => s.trim()).filter(Boolean);
+            let idx = 0;
+
+            function playNextChunk() {
+                if (!isPlayingTts || idx >= chunks.length) {
+                    stopUrduSpeech();
+                    return;
+                }
+                const c = chunks[idx++].slice(0, 180);
+                ttsAudio = new Audio('/api/tts?text=' + encodeURIComponent(c));
+                ttsAudio.onended = playNextChunk;
+                ttsAudio.onerror = function() {
+                    if ('speechSynthesis' in window) {
+                        const utter = new SpeechSynthesisUtterance(c);
+                        utter.lang = 'ur-PK';
+                        utter.onend = playNextChunk;
+                        window.speechSynthesis.speak(utter);
+                    } else {
+                        stopUrduSpeech();
+                    }
+                };
+                ttsAudio.play().catch(() => stopUrduSpeech());
+            }
+
+            playNextChunk();
+        }
+
+        // One-Click Urdu-to-English Translation & Executive Summary
+        function toggleTranslationPanel() {
+            const panel = document.getElementById('translationPanel');
+            const editor = document.getElementById('urduManuscript');
+            const btn = document.getElementById('translateTabBtn');
+            const showingTrans = !panel.classList.contains('active');
+
+            panel.classList.toggle('active', showingTrans);
+            editor.style.display = showingTrans ? 'none' : 'block';
+            btn.classList.toggle('active', showingTrans);
+
+            if (showingTrans && document.getElementById('urduManuscript').value.trim()) {
+                runUrduTranslation();
+            }
+        }
+
+        async function runUrduTranslation() {
+            const text = document.getElementById('urduManuscript').value.trim();
+            if (!text) {
+                showToast('ترجمہ کرنے کے لیے پہلے اردو متن نکالیں (Extract Urdu text first).');
+                return;
+            }
+            const statsEl = document.getElementById('translationStats');
+            const box = document.getElementById('englishTranslationBox');
+            const summaryList = document.getElementById('summaryPointsList');
+            statsEl.innerText = 'Translating Urdu manuscript to English...';
+
+            try {
+                const res = await fetch('/api/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await res.json();
+                if (data.error) {
+                    statsEl.innerText = 'Error: ' + data.error;
+                    return;
+                }
+                box.value = data.english_text || '';
+                statsEl.innerText = data.stats || 'Translation complete';
+                summaryList.innerHTML = '';
+                (data.summary_points || []).forEach(pt => {
+                    const li = document.createElement('li');
+                    li.innerText = pt;
+                    summaryList.appendChild(li);
+                });
+            } catch (e) {
+                statsEl.innerText = 'Translation request failed';
+            }
+        }
+
+        function copyEnglishTranslation() {
+            const eng = document.getElementById('englishTranslationBox').value.trim();
+            if (!eng) return;
+            navigator.clipboard.writeText(eng);
+            showToast('انگریزی ترجمہ کاپی ہو گیا (English translation copied).');
+        }
+
+        // Low-Confidence Highlighting & Filter in Line Inspector
+        function toggleLowConfFilter() {
+            filterLowConfOnly = !filterLowConfOnly;
+            const btn = document.getElementById('filterLowConfBtn');
+            btn.classList.toggle('active', filterLowConfOnly);
+            btn.innerText = filterLowConfOnly ? 'Showing: Low Confidence (<85%)' : 'Filter: Low Confidence Only';
+            if (lastExtractionData && lastExtractionData.lines) {
+                renderLineInspector(lastExtractionData.lines);
+            }
+        }
+
+        function renderLineInspector(lines) {
+            const panel = document.getElementById('lineInspectorPanel');
+            const list = document.getElementById('inspectorList');
+            list.innerHTML = '';
+
+            if (!lines || lines.length === 0) {
+                panel.classList.remove('active');
+                return;
+            }
+
+            const filtered = filterLowConfOnly ? lines.filter(l => l.low_confidence || l.confidence < 85.0) : lines;
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style="padding: 20px 24px; color: var(--muted);">All detected lines have high recognition confidence (85%+).</div>';
+                panel.classList.add('active');
+                return;
+            }
+
+            filtered.forEach((item) => {
+                const isLow = item.low_confidence || item.confidence < 85.0;
+                const row = document.createElement('div');
+                row.className = 'inspector-item' + (isLow ? ' low-conf' : '');
+
+                const meta = document.createElement('div');
+                meta.className = 'line-meta';
+                const pagePrefix = item.page_num ? `P${item.page_num} • ` : '';
+                const flagHtml = isLow ? `<span class="low-conf-flag">[Review &lt;85%]</span>` : '';
+                meta.innerHTML = `<strong>${pagePrefix}Line #${String(item.line_num).padStart(2, '0')}</strong><span>Conf: ${item.confidence}%</span>${flagHtml}`;
+
+                const cropWrap = document.createElement('div');
+                cropWrap.className = 'line-crop-wrap';
+                const cropImg = document.createElement('img');
+                cropImg.className = 'line-crop-img';
+                cropImg.src = item.crop_image;
+                cropImg.alt = 'Line ' + item.line_num;
+                cropImg.title = 'Click to zoom this line crop';
+                cropImg.onclick = function() {
+                    cropImg.classList.toggle('zoomed');
+                };
+                cropWrap.appendChild(cropImg);
+
+                const editInput = document.createElement('input');
+                editInput.type = 'text';
+                editInput.className = 'line-edit-input';
+                editInput.value = item.text;
+                editInput.oninput = function() {
+                    item.text = editInput.value;
+                    document.getElementById('urduManuscript').value = lines.map(l => l.text).join('\n');
+                    updateLiveStats();
+                };
+
+                const actionBtn = document.createElement('button');
+                actionBtn.type = 'button';
+                actionBtn.className = 'tool-btn';
+                actionBtn.innerText = 'Focus on Page';
+                actionBtn.onclick = function() {
+                    zoomToLine(item.bbox);
+                };
+
+                row.appendChild(meta);
+                row.appendChild(cropWrap);
+                row.appendChild(editInput);
+                row.appendChild(actionBtn);
+                list.appendChild(row);
+            });
+
+            panel.classList.add('active');
         }
 
         async function runExtraction() {
-            if (!selectedFile) {
-                alert('Please select or drop a scanned Urdu image first.');
+            if (!selectedFile && !originalDataUrl) {
+                showToast('براہ کرم پہلے اردو دستاویز یا PDF منتخب کریں (Please select an image or PDF first).');
+                const dropZone = document.getElementById('dropZone');
+                dropZone.style.borderColor = 'var(--accent)';
+                dropZone.style.backgroundColor = 'var(--accent-tint)';
+                setTimeout(() => {
+                    dropZone.style.borderColor = '';
+                    dropZone.style.backgroundColor = '';
+                }, 1200);
                 return;
             }
 
             const btn = document.getElementById('extractBtn');
             const status = document.getElementById('workspaceStatus');
-            const metrics = document.getElementById('workspaceMetrics');
             const editor = document.getElementById('urduManuscript');
+            const enhance = document.getElementById('enhanceCheck').checked;
 
             btn.disabled = true;
             btn.innerText = currentMode === 'page' ? 'Segmenting lines & extracting text...' : 'Extracting Urdu text...';
@@ -1099,7 +2305,20 @@
 
             const formData = new FormData();
             formData.append('mode', currentMode);
-            formData.append('image', selectedFile);
+            formData.append('enhance', enhance ? 'true' : 'false');
+
+            if (activePdfPageIndex >= 0 && pdfPages[activePdfPageIndex]) {
+                formData.append('image_base64', pdfPages[activePdfPageIndex].image);
+            } else {
+                formData.append('image', selectedFile);
+            }
+
+            if (roiNormCoords) {
+                formData.append('roi_x1', roiNormCoords.x1);
+                formData.append('roi_y1', roiNormCoords.y1);
+                formData.append('roi_x2', roiNormCoords.x2);
+                formData.append('roi_y2', roiNormCoords.y2);
+            }
 
             const t0 = performance.now();
             try {
@@ -1113,13 +2332,23 @@
                 if (data.error) {
                     status.innerText = 'Extraction error: ' + data.error;
                 } else {
+                    lastExtractionData = data;
                     editor.value = data.text || '';
                     if (data.annotated_image) {
-                        document.getElementById('previewImage').src = data.annotated_image;
+                        annotatedDataUrl = data.annotated_image;
+                        showingAnnotated = true;
+                        document.getElementById('previewImage').src = annotatedDataUrl;
+                        const toggleBtn = document.getElementById('toggleBoxesBtn');
+                        toggleBtn.style.display = 'inline-block';
+                        toggleBtn.innerText = 'Boxes: ON';
+                        toggleBtn.classList.add('active');
                     }
+                    renderLineInspector(data.lines || []);
                     status.innerText = 'Extraction complete';
-                    const linesLabel = data.num_lines === 1 ? '1 line extracted' : `${data.num_lines} lines extracted`;
-                    metrics.innerText = `${linesLabel} • ${elapsed}s`;
+                    const linesLabel = data.num_lines === 1 ? '1 line' : `${data.num_lines} lines`;
+                    const confLabel = data.avg_confidence ? ` • ${data.avg_confidence}% conf` : '';
+                    const lowLabel = data.low_conf_count ? ` • ${data.low_conf_count} review` : '';
+                    updateLiveStats(`${linesLabel}${confLabel}${lowLabel} • ${elapsed}s`);
                 }
             } catch (err) {
                 status.innerText = 'Unable to reach recognition service';
@@ -1134,12 +2363,32 @@
             if (!text) return;
             navigator.clipboard.writeText(text);
             document.getElementById('workspaceStatus').innerText = 'Manuscript copied to clipboard';
+            showToast('متن کاپی ہو گیا (Text copied to clipboard)');
+        }
+
+        function exportJson() {
+            const text = document.getElementById('urduManuscript').value.trim();
+            if (!text) {
+                showToast('ایکسپورٹ کے لیے کوئی اردو متن موجود نہیں ہے (No text available to export).');
+                return;
+            }
+            const payload = lastExtractionData || { text: text, num_lines: text.split('\n').length };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'MatnStudio_OCR_Result.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            document.getElementById('workspaceStatus').innerText = 'Exported structured .JSON file';
         }
 
         function exportTxt() {
             const text = document.getElementById('urduManuscript').value.trim();
             if (!text) {
-                alert('No Urdu text available to export.');
+                showToast('ایکسپورٹ کے لیے کوئی اردو متن موجود نہیں ہے (No text available to export).');
                 return;
             }
             const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -1157,7 +2406,7 @@
         async function exportDocx() {
             const text = document.getElementById('urduManuscript').value.trim();
             if (!text) {
-                alert('No Urdu text available to export.');
+                showToast('ایکسپورٹ کے لیے کوئی اردو متن موجود نہیں ہے (No text available to export).');
                 return;
             }
             document.getElementById('workspaceStatus').innerText = 'Preparing Microsoft Word (.docx) file...';
